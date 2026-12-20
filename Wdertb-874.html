@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <meta name="googlebot" content="noindex, nofollow, noarchive">
+  <title>營業項目代碼</title>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-hover: #1e429f;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --border: #d1d5db;
+      --text: #111827;
+      --muted: #4b5563;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #059669;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .lock-card {
+      background: #fff;
+      padding: 32px 24px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+    }
+    .lock-card h2 { margin: 0 0 8px; font-size: 20px; }
+    .lock-card p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+    .lock-input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .lock-btn {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .lock-btn:hover { background: var(--primary-hover); }
+    .lock-err { color: var(--danger); font-size: 13px; margin-top: 10px; font-weight: bold; display: none; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+      display: none;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid #e5e7eb;
+    }
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title-wrap h1 { margin: 0; font-size: 22px; color: var(--text); }
+    .version-tag { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 20px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s;
+      min-width: 104px;
+      height: 42px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-official { background: #0f766e; color: #fff; }
+    .btn-official:hover { background: #115e59; }
+
+    .notice-red {
+      color: var(--danger);
+      font-weight: bold;
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-top: 12px;
+    }
+    #dynamicAlert {
+      display: none;
+      margin-top: 12px;
+      color: var(--danger);
+      font-weight: bold;
+      background: var(--danger-bg);
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+
+    .search-row { display: flex; gap: 10px; align-items: center; }
+    .search-input-wrap { position: relative; flex: 1; }
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 38px 0 12px;
+      font-size: 15px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(26,86,219,0.15); }
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #e5e7eb;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      color: #374151;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .clear-btn:hover { background: #d1d5db; }
+
+    .filter-title {
+      font-size: 15px;
+      font-weight: bold;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .reset-link {
+      font-size: 13px;
+      color: var(--primary);
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      text-decoration: underline;
+    }
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 8px;
+    }
+    .chk-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 14px;
+      padding: 6px 8px;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #f9fafb;
+      user-select: none;
+    }
+    .chk-label:hover { background: #eff6ff; border-color: #bfdbfe; }
+    .chk-label input { margin-top: 3px; cursor: pointer; }
+    #midSection {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+    .mid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+    }
+
+    .result-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .table-wrap { overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 14px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; font-weight: bold; white-space: nowrap; position: sticky; top: 0; }
+    tr:hover td { background: #f9fafb; }
+    .col-cat { width: 170px; white-space: nowrap; }
+    .col-item { width: 180px; font-weight: bold; }
+    .col-code { width: 90px; white-space: nowrap; font-family: monospace; font-size: 14px; color: #1f2937; }
+    .col-copy { width: 96px; white-space: nowrap; text-align: center; }
+    .col-note { min-width: 240px; color: #374151; }
+    .copy-btn {
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--primary);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #dbeafe; }
+    .copy-btn.copied { color: #fff; background: var(--success); border-color: var(--success); }
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+    .page-btn { padding: 6px 12px; border: 1px solid var(--border); background: #fff; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: bold; }
+    .empty-msg { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 15px; }
+  </style>
+</head>
+<body>
+
+  <div id="lockScreen">
+    <div class="lock-card">
+      <h2>🔒 系統存取驗證</h2>
+      <p>請輸入密碼以使用營業項目代碼查詢系統</p>
+      <input type="password" id="pwdInput" class="lock-input" placeholder="請輸入密碼" autocomplete="off">
+      <button type="button" id="pwdBtn" class="lock-btn">進入系統</button>
+      <div id="pwdErr" class="lock-err">密碼錯誤，請重新輸入</div>
+    </div>
+  </div>
+
+  <div class="container" id="mainApp">
+    <div class="card">
+      <div class="header-row">
+        <div class="title-wrap">
+          <h1>營業項目代碼</h1>
+          <div class="version-tag">資料版本日期：115/06/08（共 790 筆）</div>
+        </div>
+        <a href="https://gcis.nat.gov.tw/cod/downloads" target="_blank" rel="noopener noreferrer" class="btn btn-official">官方資料</a>
+      </div>
+      <div class="notice-red">
+        ※ 提醒：請先輸入關鍵字（最少 1 個字，多關鍵字請用空白鍵分隔）或選擇分類後再點擊「查詢」。若同時輸入關鍵字＋分類，可快速縮小查詢範圍。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <input type="text" id="searchInput" class="search-input" placeholder="輸入關鍵字（比對項目名稱、代碼或備考，例如：五金、清潔、F106010）">
+          <button type="button" id="clearSearchBtn" class="clear-btn" title="清除">×</button>
+        </div>
+        <button type="button" id="queryBtn" class="btn btn-primary">查詢</button>
+      </div>
+      <div id="dynamicAlert"></div>
+    </div>
+
+    <div class="card">
+      <div class="filter-title">
+        <span>分類篩選（可複選）</span>
+        <button type="button" id="resetFilterBtn" class="reset-link">清除所有勾選</button>
+      </div>
+      <div id="majorGrid" class="checkbox-grid"></div>
+
+      <div id="midSection">
+        <div class="filter-title">
+          <span>細分／中類（可複選）</span>
+        </div>
+        <div id="midGrid" class="mid-grid"></div>
+      </div>
+    </div>
+
+    <div class="card" id="resultCard" style="display:none;">
+      <div class="result-header">
+        <span id="resultSummary">共找到 0 筆資料</span>
+        <span id="pageInfo" style="color:var(--muted); font-weight:normal;"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-cat">分類</th>
+              <th class="col-item">項目</th>
+              <th class="col-code">代碼</th>
+              <th class="col-copy">複製代碼</th>
+              <th class="col-note">備考</th>
+            </tr>
+          </thead>
+          <tbody id="resultBody"></tbody>
+        </table>
+      </div>
+      <div id="pagination" class="pagination"></div>
+    </div>
+  </div>
+
+<script src="data.js"></script>
+<script>
+  // ====== 設定區：未來要改密碼直接修改下面這一行 ======
+  const APP_PWD_HASH = "94eb3018d40117b2d71b1b84e5ad1ebd666bc0ff3cea044748491962d3eae401";
+  const PAGE_SIZE = 50;
+
+  let currentResults = [];
+  let currentPage = 1;
+
+  const lockScreen = document.getElementById('lockScreen');
+  const mainApp = document.getElementById('mainApp');
+  const pwdInput = document.getElementById('pwdInput');
+  const pwdBtn = document.getElementById('pwdBtn');
+  const pwdErr = document.getElementById('pwdErr');
+
+  let failCount = 0;
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function tryUnlock() {
+    const inputHash = await sha256(pwdInput.value);
+    if (inputHash === APP_PWD_HASH) {
+      lockScreen.style.display = 'none';
+      mainApp.style.display = 'block';
+    } else {
+      failCount++;
+      if (failCount >= 2) {
+        window.location.replace('index.html');
+        return;
+      }
+      pwdErr.textContent = `密碼錯誤，還有 ${2 - failCount} 次機會`;
+      pwdErr.style.display = 'block';
+      pwdInput.value = '';
+      pwdInput.focus();
+    }
+  }
+  pwdBtn.addEventListener('click', tryUnlock);
+  pwdInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') tryUnlock();
+  });
+
+  const majorCounts = {};
+  const midCounts = {};
+  RAW_DATA.forEach(r => {
+    majorCounts[r.maj] = (majorCounts[r.maj] || 0) + 1;
+    midCounts[r.mid] = (midCounts[r.mid] || 0) + 1;
+  });
+
+  const majorGrid = document.getElementById('majorGrid');
+  Object.keys(MAJORS_MAP).forEach(maj => {
+    const lbl = document.createElement('label');
+    lbl.className = 'chk-label';
+    lbl.innerHTML = `<input type="checkbox" class="major-chk" value="${maj}"> <span><b>${maj}</b> ${MAJORS_MAP[maj]} (${majorCounts[maj] || 0})</span>`;
+    majorGrid.appendChild(lbl);
+  });
+
+  const midSection = document.getElementById('midSection');
+  const midGrid = document.getElementById('midGrid');
+  const searchInput = document.getElementById('searchInput');
+  const clearSearchBtn = document.getElementById('clearSearchBtn');
+  const dynamicAlert = document.getElementById('dynamicAlert');
+  const resultCard = document.getElementById('resultCard');
+  const resultBody = document.getElementById('resultBody');
+  const resultSummary = document.getElementById('resultSummary');
+  const pageInfo = document.getElementById('pageInfo');
+  const pagination = document.getElementById('pagination');
+
+  function getSelectedMajors() {
+    return Array.from(document.querySelectorAll('.major-chk:checked')).map(el => el.value);
+  }
+  function getSelectedMids() {
+    return Array.from(document.querySelectorAll('.mid-chk:checked')).map(el => el.value);
+  }
+
+  function showAlert(msg) {
+    if (!msg) {
+      dynamicAlert.style.display = 'none';
+      dynamicAlert.textContent = '';
+    } else {
+      dynamicAlert.style.display = 'block';
+      dynamicAlert.textContent = msg;
+    }
+  }
+
+  function updateMidCheckboxes() {
+    const selectedMajors = getSelectedMajors();
+    const prevMids = new Set(getSelectedMids());
+    if (selectedMajors.length === 0) {
+      midSection.style.display = 'none';
+      midGrid.innerHTML = '';
+      return;
+    }
+    const midsToShow = Object.keys(MIDS_MAP)
+      .filter(mid => selectedMajors.includes(mid[0]))
+      .sort();
+    midGrid.innerHTML = '';
+    midsToShow.forEach(mid => {
+      const checkedAttr = prevMids.has(mid) ? 'checked' : '';
+      const lbl = document.createElement('label');
+      lbl.className = 'chk-label';
+      lbl.innerHTML = `<input type="checkbox" class="mid-chk" value="${mid}" ${checkedAttr}> <span><b>${mid}</b> ${MIDS_MAP[mid]} (${midCounts[mid] || 0})</span>`;
+      midGrid.appendChild(lbl);
+    });
+    midSection.style.display = 'block';
+  }
+
+  majorGrid.addEventListener('change', updateMidCheckboxes);
+  searchInput.addEventListener('input', () => {
+    clearSearchBtn.style.display = searchInput.value ? 'flex' : 'none';
+  });
+  clearSearchBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    clearSearchBtn.style.display = 'none';
+    searchInput.focus();
+  });
+  document.getElementById('resetFilterBtn').addEventListener('click', () => {
+    document.querySelectorAll('.major-chk').forEach(el => el.checked = false);
+    updateMidCheckboxes();
+    showAlert('');
+  });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') executeQuery();
+  });
+  document.getElementById('queryBtn').addEventListener('click', executeQuery);
+
+  // 通假字 / 同義詞對照表（未來想新增可照格式往下加）
+  const SYNONYMS = {
+    '鏽': ['鏽', '銹'],
+    '銹': ['鏽', '銹'],
+    '除鏽': ['除鏽', '除銹', '防銹', '敲莒', '噴砂'],
+    '除銹': ['除鏽', '除銹', '防銹', '敲莒', '噴砂'],
+    '防鏽': ['防鏽', '防銹'],
+    '船體': ['船體', '船舶']
+  };
+
+  function matchSingleToken(hay, token) {
+    const candidates = [token];
+    Object.keys(SYNONYMS).forEach(key => {
+      if (token.includes(key)) {
+        SYNONYMS[key].forEach(alt => {
+          candidates.push(token.replaceAll(key, alt));
+        });
+      }
+    });
+    return candidates.some(c => hay.includes(c));
+  }
+
+  function executeQuery() {
+    const rawKeyword = searchInput.value.trim().toLowerCase();
+    const tokens = rawKeyword ? rawKeyword.split(/\s+/).filter(Boolean) : [];
+    const majors = getSelectedMajors();
+    const mids = getSelectedMids();
+
+    if (tokens.length === 0 && majors.length === 0) {
+      showAlert('⚠ 請輸入關鍵字（最少 1 個字），或勾選分類後再進行查詢！');
+      return;
+    }
+    if (tokens.length === 0 && majors.length > 0 && mids.length === 0) {
+      showAlert('⚠ 僅勾選英文大類可能資料過多，請再勾選下方「細分／中類」，或輸入關鍵字！');
+      return;
+    }
+    if (tokens.length > 0 && majors.length === 0) {
+      showAlert('💡 目前為全類別搜尋，若結果過多，可勾選下方「分類」以縮小範圍。');
+    } else if (tokens.length > 0 && majors.length > 0 && mids.length === 0) {
+      showAlert('💡 已依關鍵字＋大類篩選，若需更精準可再勾選「細分／中類」縮小範圍。');
+    } else {
+      showAlert('');
+    }
+
+    currentResults = RAW_DATA.filter(r => {
+      if (mids.length > 0 && !mids.includes(r.mid)) return false;
+      if (majors.length > 0 && !majors.includes(r.maj)) return false;
+      if (tokens.length > 0) {
+        const hay = (r.c + ' ' + r.n + ' ' + r.d).toLowerCase();
+        if (!tokens.every(t => matchSingleToken(hay, t))) return false;
+      }
+      return true;
+    });
+    currentPage = 1;
+    renderResults();
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderResults() {
+    resultCard.style.display = 'block';
+    const total = currentResults.length;
+    resultSummary.textContent = `共找到 ${total} 筆資料`;
+    if (total === 0) {
+      pageInfo.textContent = '';
+      resultBody.innerHTML = '<tr><td colspan="5" class="empty-msg">查無符合條件的營業項目資料</td></tr>';
+      pagination.innerHTML = '';
+      return;
+    }
+    const totalPages = Math.ceil(total / PAGE_SIZE);
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const end = Math.min(start + PAGE_SIZE, total);
+    pageInfo.textContent = `第 ${currentPage} / ${totalPages} 頁（顯示第 ${start + 1}～${end} 筆）`;
+
+    const slice = currentResults.slice(start, end);
+    resultBody.innerHTML = slice.map(r => `
+      <tr>
+        <td class="col-cat">${escapeHtml(r.maj + ' ' + (MAJORS_MAP[r.maj] || ''))}</td>
+        <td class="col-item">${escapeHtml(r.n)}</td>
+        <td class="col-code">${escapeHtml(r.c)}</td>
+        <td class="col-copy"><button type="button" class="copy-btn" data-code="${escapeHtml(r.c)}">複製代碼</button></td>
+        <td class="col-note">${escapeHtml(r.d || '無')}</td>
+      </tr>
+    `).join('');
+
+    resultBody.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const code = btn.getAttribute('data-code');
+        navigator.clipboard.writeText(code).then(() => {
+          btn.textContent = '已複製';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = '複製代碼';
+            btn.classList.remove('copied');
+          }, 1200);
+        });
+      });
+    });
+
+    if (totalPages <= 1) { pagination.innerHTML = ''; return; }
+    let html = `<button type="button" class="page-btn" ${currentPage === 1 ? 'disabled' : ''} data-p="${currentPage - 1}">上一頁</button>`;
+    for (let p = 1; p <= totalPages; p++) {
+      html += `<button type="button" class="page-btn ${p === currentPage ? 'active' : ''}" data-p="${p}">${p}</button>`;
+    }
+    html += `<button type="button" class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} data-p="${currentPage + 1}">下一頁</button>`;
+    pagination.innerHTML = html;
+    pagination.querySelectorAll('.page-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = Number(btn.getAttribute('data-p'));
+        if (p >= 1 && p <= totalPages && p !== currentPage) {
+          currentPage = p;
+          renderResults();
+          resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  }
+</script>
+</body>
+</html>
